@@ -111,31 +111,32 @@ export async function copyBuiltCliToResources(root: string, dest = windowsify("r
 // 200 MB binary on first launch.
 async function copyCliToResources(pkg: string, dest: string) {
   const cli = getCurrentCli()
-  await copyFile(join(pkg, "bin", cli.os === "win32" ? "opencode.exe" : "opencode"), dest)
-  await prepareCli(dest)
+  const executable = windowsify(dest, cli.os)
+  await copyFile(join(pkg, "bin", cli.os === "win32" ? "opencode.exe" : "opencode"), executable)
+  await prepareCli(executable, cli.os)
 
   const manifest = Option.getOrUndefined(
     Schema.decodeUnknownOption(Manifest)(await Bun.file(join(pkg, "package.json")).text()),
   )
 
   if (!manifest) throw new Error(`Bundled CLI package has no version: ${pkg}`)
-  await Bun.write(versionFile(dest), manifest.version)
+  await Bun.write(versionFile(executable), manifest.version)
 }
 
 export function versionFile(cli: string) {
   return join(dirname(cli), "opencode-cli.version")
 }
 
-async function prepareCli(dest: string) {
+async function prepareCli(dest: string, platform: string) {
   const { $ } = await import("bun")
 
-  if (process.platform !== "win32") await chmod(dest, 0o755)
+  if (platform !== "win32" && process.platform !== "win32") await chmod(dest, 0o755)
 
-  if (process.platform === "darwin") await $`codesign --force --sign - ${dest}`
+  if (platform === "darwin" && process.platform === "darwin") await $`codesign --force --sign - ${dest}`
 }
 
-export function windowsify(path: string) {
+export function windowsify(path: string, platform = getCurrentCli().os) {
   if (path.endsWith(".exe")) return path
 
-  return `${path}${process.platform === "win32" ? ".exe" : ""}`
+  return `${path}${platform === "win32" ? ".exe" : ""}`
 }

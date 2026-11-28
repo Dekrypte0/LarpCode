@@ -81,7 +81,11 @@ if (!bytes) {
 
 await rm(target, { recursive: true, force: true })
 await mkdir(target, { recursive: true })
-await $`tar -xf ${archive} -C ${target}`
+if (process.platform === "linux") {
+  await $`unzip -oq ${archive} -d ${target}`
+} else {
+  await $`tar -xf ${archive} -C ${target}`
+}
 if (!(await exists(path.join(target, "electron.exe")))) {
   throw new Error(`electron.exe not found in ${name}`)
 }

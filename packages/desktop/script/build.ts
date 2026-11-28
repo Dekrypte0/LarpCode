@@ -10,6 +10,10 @@ import { verifyBundles } from "./verify-bundles"
 // beta the beta CLI, and prod fails.
 const dir = path.resolve(import.meta.dir, "..")
 
+const outDir = process.env.LARPCODE_DESKTOP_OUT_DIR
+  ? path.resolve(process.env.LARPCODE_DESKTOP_OUT_DIR)
+  : path.join(dir, "out")
+
 const cli = path.resolve(dir, "../cli/dist")
 
 const channel = resolveChannel()
@@ -29,6 +33,6 @@ if (built) await copyBuiltCliToResources(cli)
 
 if (!built) await downloadCliToResources(channel === "beta" ? "beta" : undefined)
 
-await $`bunx electron-vite build`
+await $`bunx electron-vite build --outDir ${outDir}`
 
-await verifyBundles(path.join(dir, "out"))
+await verifyBundles(outDir)

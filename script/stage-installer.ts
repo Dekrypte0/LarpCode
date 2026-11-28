@@ -16,6 +16,7 @@
 // this runs (script/fetch-installer-deps.ts and script/fetch-electron.ts).
 import { $ } from "bun"
 import { copyFile, cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import path from "node:path"
 
 const root = path.resolve(import.meta.dir, "..")
@@ -27,7 +28,18 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`VERSION must be semver-li
 const tag = process.env.GITHUB_REF_TYPE === "tag" ? process.env.GITHUB_REF_NAME : undefined
 if (tag && tag !== `v${version}`) throw new Error(`tag ${tag} does not match VERSION v${version}`)
 
-const stage = path.join(root, "installer", "app")
+const configuredStage = process.env.LARPCODE_STAGE_DIR
+const stage = configuredStage
+  ? path.resolve(configuredStage)
+  : path.join(root, "installer", "app")
+if (configuredStage) {
+  const relative = path.relative(tmpdir(), stage)
+  if (!relative || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative))
+    throw new Error("LARPCODE_STAGE_DIR must be a child of the system temp directory")
+}
+const desktopOut = process.env.LARPCODE_DESKTOP_OUT_DIR
+  ? path.resolve(process.env.LARPCODE_DESKTOP_OUT_DIR)
+  : path.join(root, "packages", "desktop", "out")
 const pkgDir = path.join(stage, "desktop-pkg")
 
 async function exists(target: string) {
@@ -39,7 +51,7 @@ async function exists(target: string) {
   }
 }
 
-for (const required of ["packages/desktop/out/main/index.js", "packages/desktop/resources/icons/icon.ico"]) {
+for (const required of [path.join(desktopOut, "main", "index.js"), "packages/desktop/resources/icons/icon.ico"]) {
   if (!(await exists(required))) throw new Error(`${required} is missing; run the desktop build first`)
 }
 
@@ -66,7 +78,7 @@ if (missing.length > 0) {
 await rm(stage, { recursive: true, force: true })
 await mkdir(pkgDir, { recursive: true })
 
-await cp("packages/desktop/out", path.join(pkgDir, "out"), { recursive: true })
+await cp(desktopOut, path.join(pkgDir, "out"), { recursive: true })
 await cp("packages/desktop/resources", path.join(pkgDir, "resources"), { recursive: true })
 
 // The staged package.json is what Electron reads for app.getVersion(). Do not
