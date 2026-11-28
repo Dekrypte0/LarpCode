@@ -474,7 +474,7 @@ export const dict = {
   "dialog.server.add.passwordPlaceholder": "password",
 
   "server.connect.title": "Connect to a server",
-  "server.connect.brand": "LarpCode",
+  "server.connect.brand": "LiquidCode",
   "server.connect.description": "Enter your server address and password to get started.",
   "server.connect.description.pairing": "Paste the pairing link from the server, or scan its QR code.",
   "server.connect.link": "Pairing link",
@@ -1033,10 +1033,10 @@ export const dict = {
   "larpcode.version.label": "v{{version}}",
   "larpcode.version.copied": "copied",
   "settings.about.website": "github.com/Tazmyan/LarpCode",
-  "settings.about.description": "LarpCode, the open-source coding agent",
+  "settings.about.description": "LiquidCode, the open-source coding agent",
   "settings.about.typeset": "Typeset in Inter and IBM Plex Mono",
   "settings.about.notices.title": "Third-party notices",
-  "settings.about.notices.description": "LarpCode includes the following open source software.",
+  "settings.about.notices.description": "LiquidCode includes the following open source software.",
   "settings.about.notices.license": "License text",
   "settings.about.notices.fonts.title": "Fonts in the Office previews",
   "settings.about.notices.fonts.description":

@@ -1,9 +1,9 @@
-; LarpCode one-click installer. Bundles the Electron runtime, the desktop app,
+; LiquidCode one-click installer. Bundles the Electron runtime, the desktop app,
 ; shortcuts, and portable Tor (tor.exe + geoip under {app}\deps\tor\).
 ;
 ; One double-click, done. No separate OpenCode install is required: the app
 ; ships its own Electron bundle. The installer adds {app}\shortcuts to the
-; per-user PATH so `larpcode` works in new terminals. Tor is launched by the
+; per-user PATH so `liquidcode` works in new terminals. Tor is launched by the
 ; sidecar on demand and rotated in place by the app's reset flow.
 ;
 ; History note: older builds bundled Cloudflare WARP and used
@@ -15,7 +15,7 @@
 ; Build with:  "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" LarpCode-Setup.iss
 ; Output:      dist\LarpCode-Setup.exe
 
-#define AppName       "LarpCode"
+#define AppName       "LiquidCode"
 ; AppVersion: injected by the release workflow via ISCC `/DAppVersion=1.0.2`
 ; so Add/Remove Programs and the file VersionInfo match the GitHub release tag
 ; (`v1.0.2`). The fallback covers local builds that never set it.
@@ -51,7 +51,7 @@ AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}
 DefaultDirName={autopf}\LarpCode
-DefaultGroupName=LarpCode
+DefaultGroupName=LiquidCode
 DisableProgramGroupPage=yes
 DisableDirPage=yes
 DisableReadyPage=no
@@ -67,13 +67,13 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-UninstallDisplayName=LarpCode
+UninstallDisplayName=LiquidCode
 UninstallDisplayIcon={app}\{#AppIconFile}
 SetupIconFile=app\{#AppIconFile}
 AllowNoIcons=yes
 SetupLogging=yes
-; The CLI launcher folder is added to the per-user PATH in [Code], so `larpcode`
-; works in new terminals like `opencode`. ChangesEnvironment makes Inno notify
+; The CLI launcher folder is added to the per-user PATH in [Code], so `liquidcode`
+; works in new terminals. ChangesEnvironment makes Inno notify
 ; the shell about the updated environment.
 ChangesEnvironment=yes
 
@@ -146,16 +146,16 @@ Source: "deps\tor\geoip"; DestDir: "{app}\deps\tor"; Flags: ignoreversion
 
 [Icons]
 ; Primary shortcut - fast direct-launch of Electron, ~5s to window.
-Name: "{group}\LarpCode"; Filename: "{app}\shortcuts\{#AppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#AppIconFile}"; Comment: "Launch LarpCode"; AppUserModelID: "ai.larpcode.desktop"
+Name: "{group}\LiquidCode"; Filename: "{app}\shortcuts\{#AppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#AppIconFile}"; Comment: "Launch LiquidCode"; AppUserModelID: "ai.larpcode.desktop"
 ; Command-line launcher for the CLI bundled inside the app. cmd /k keeps the
-; window open after the TUI exits. larpcode.cmd points XDG at LarpCode's private
+; window open after the TUI exits. liquidcode.cmd points XDG at LiquidCode's private
 ; roots so this never talks to an installed OpenCode's state. The installer adds
-; {app}\shortcuts to the per-user PATH, so typing `larpcode` works too.
-Name: "{group}\LarpCode CLI"; Filename: "{cmd}"; Parameters: "/k ""{app}\shortcuts\larpcode.cmd"""; WorkingDir: "{%USERPROFILE}"; IconFilename: "{app}\{#AppIconFile}"; Comment: "Open the LarpCode command line"
+; {app}\shortcuts to the per-user PATH, so typing `liquidcode` works too.
+Name: "{group}\LiquidCode CLI"; Filename: "{cmd}"; Parameters: "/k ""{app}\shortcuts\liquidcode.cmd"""; WorkingDir: "{%USERPROFILE}"; IconFilename: "{app}\{#AppIconFile}"; Comment: "Open the LiquidCode command line"
 ; The usage reset pill lives inside the app; this build installs no separate
 ; reset shortcut.
-Name: "{group}\Uninstall LarpCode"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\LarpCode"; Filename: "{app}\shortcuts\{#AppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#AppIconFile}"; Tasks: desktopicon; AppUserModelID: "ai.larpcode.desktop"
+Name: "{group}\Uninstall LiquidCode"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\LiquidCode"; Filename: "{app}\shortcuts\{#AppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#AppIconFile}"; Tasks: desktopicon; AppUserModelID: "ai.larpcode.desktop"
 
 [Run]
 ; Egress rotation uses the bundled Tor at {app}\deps\tor\tor.exe. The sidecar
@@ -167,7 +167,7 @@ Name: "{autodesktop}\LarpCode"; Filename: "{app}\shortcuts\{#AppExeName}"; Worki
 ; keep whatever WARP they already have; nothing here removes it. New installs
 ; get Tor only.
 
-; Open LarpCode at the end so the user sees it working immediately. The
+; Open LiquidCode at the end so the user sees it working immediately. The
 ; shortcut launches the bundled Electron + desktop-pkg under {app}.
 ;
 ; Two entries, one of which fires per run:
@@ -184,7 +184,7 @@ Name: "{autodesktop}\LarpCode"; Filename: "{app}\shortcuts\{#AppExeName}"; Worki
 ; (PrivilegesRequired=lowest), but keeping the flag means a user who
 ; overrides to an elevated install still launches the app under their own
 ; profile (%APPDATA%, %USERPROFILE%, HKCU) instead of the elevated token.
-Filename: "{app}\shortcuts\{#AppExeName}"; Description: "Launch LarpCode now"; WorkingDir: "{app}"; Flags: postinstall nowait shellexec skipifsilent runasoriginaluser
+Filename: "{app}\shortcuts\{#AppExeName}"; Description: "Launch LiquidCode now"; WorkingDir: "{app}"; Flags: postinstall nowait shellexec skipifsilent runasoriginaluser
 Filename: "{app}\shortcuts\{#AppExeName}"; WorkingDir: "{app}"; Flags: nowait shellexec runasoriginaluser; Check: WizardSilent
 
 [UninstallRun]
@@ -194,7 +194,7 @@ Filename: "{app}\shortcuts\{#AppExeName}"; WorkingDir: "{app}"; Flags: nowait sh
 
 [Code]
 // Per-user PATH. The CLI launcher lives in {app}\shortcuts, next to the
-// bundled opencode-cli.exe, so adding that one folder makes `larpcode` resolve
+// bundled opencode-cli.exe, so adding that one folder makes `liquidcode` resolve
 // in cmd, PowerShell and Windows Terminal without touching an OpenCode install.
 // Inno has no built-in PATH helper, so read and rewrite HKCU\Environment\Path.
 // Matching is case-insensitive and exact-segment, which avoids adding the same

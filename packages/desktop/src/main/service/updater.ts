@@ -1,4 +1,4 @@
-// LarpCode in-app auto-updater.
+// LiquidCode in-app auto-updater.
 //
 // Polls the public GitHub release feed for `update.json`, downloads the Inno
 // Setup installer to %TEMP%, verifies its sha256, and surfaces an in-app
@@ -207,9 +207,9 @@ export function registerUpdater(): void {
       const version = info?.version || "latest"
       const r = await dialog.showMessageBox({
         type: "question",
-        title: "LarpCode update",
+        title: "LiquidCode update",
         message: `Install version ${version}?`,
-        detail: "LarpCode will close and reopen.",
+        detail: "LiquidCode will close and reopen.",
         buttons: ["Install", "Later"],
         defaultId: 0,
         cancelId: 1,

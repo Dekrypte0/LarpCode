@@ -33,7 +33,7 @@
   nsExec::ExecToLog '"$SYSDIR\icacls.exe" "$INSTDIR" /grant "*S-1-15-2-2:(OI)(CI)(RX)"'
   Pop $0
 
-  ; LarpCode: make `larpcode` and `opencode` available from a new terminal. The user PATH is
+  ; Keep both old and new CLI commands available from a new terminal.
   ; updated only when the install directory is missing, so reinstalling does not duplicate it.
   nsExec::ExecToStack `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$$p=[Environment]::GetEnvironmentVariable('Path','User'); if ($$p -eq $$null) { $$p='' }; $$parts=@($$p.Split(';') | Where-Object { $$_ -ne '' }); if ($$parts -notcontains '$INSTDIR') { [Environment]::SetEnvironmentVariable('Path', ((@($$parts) + '$INSTDIR') -join ';'), 'User') }"`
   Pop $0
@@ -41,6 +41,9 @@
   SendMessage ${HWND_BROADCAST} ${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=5000
 
   FileOpen $0 "$INSTDIR\larpcode.cmd" w
+  FileWrite $0 "@echo off$\r$\n$\"$INSTDIR\resources\opencode-cli.exe$\" %*$\r$\n"
+  FileClose $0
+  FileOpen $0 "$INSTDIR\liquidcode.cmd" w
   FileWrite $0 "@echo off$\r$\n$\"$INSTDIR\resources\opencode-cli.exe$\" %*$\r$\n"
   FileClose $0
   FileOpen $0 "$INSTDIR\opencode.cmd" w
@@ -71,8 +74,9 @@
 !macroend
 
 !macro customUnInstall
-  ; LarpCode: remove the CLI shims and this install directory from the user PATH.
+  ; Remove the CLI shims and this install directory from the user PATH.
   Delete "$INSTDIR\larpcode.cmd"
+  Delete "$INSTDIR\liquidcode.cmd"
   Delete "$INSTDIR\opencode.cmd"
   nsExec::ExecToStack `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$$p=[Environment]::GetEnvironmentVariable('Path','User'); if ($$p -ne $$null) { $$parts=@($$p.Split(';') | Where-Object { $$_ -ne '' -and ($$_.TrimEnd('\') -ne ('$INSTDIR').TrimEnd('\')) }); [Environment]::SetEnvironmentVariable('Path', ($$parts -join ';'), 'User') }"`
   Pop $0

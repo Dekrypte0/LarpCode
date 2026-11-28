@@ -6,7 +6,7 @@
 // Layout produced (matches installer/LarpCode-Setup.iss):
 //   installer/app/electron/electron.exe
 //   installer/app/desktop-pkg/{package.json,out,resources,node_modules}
-//   installer/app/shortcuts/{LarpCode.vbs,larpcode.cmd}
+//   installer/app/shortcuts/{LarpCode.vbs,larpcode.cmd,liquidcode.cmd}
 //   installer/deps/tor/{tor.exe,geoip,geoip6}
 //   installer/deps/impersonate/{curl-impersonate.exe,LICENSE}
 //   installer/deps/electron/electron.exe (or a node_modules fallback)
@@ -79,8 +79,8 @@ await writeFile(
   path.join(pkgDir, "package.json"),
   JSON.stringify(
     {
-      name: "larpcode-desktop",
-      productName: "LarpCode",
+      name: "liquidcode-desktop",
+      productName: "LiquidCode",
       version,
       type: manifest.type ?? "module",
       main: "./out/main/index.js",
@@ -140,7 +140,7 @@ await cp(electronDir, path.join(stage, "electron"), { recursive: true })
 
 await cp("shortcuts", path.join(stage, "shortcuts"), { recursive: true })
 
-console.log(`staged LarpCode ${version} into installer/app`)
+console.log(`staged LiquidCode ${version} into installer/app`)
 
 if (process.env.LARPCODE_SKIP_ISCC === "1") process.exit(0)
 

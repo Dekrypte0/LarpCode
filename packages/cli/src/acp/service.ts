@@ -120,14 +120,14 @@ export function make(input: {
     initialize: Effect.fnUntraced(function* (params) {
       yield* Ref.set(input.capabilities, ACPCapabilities.parse(params.clientCapabilities))
       const authMethod: AuthMethod = {
-        description: "Run `larpcode auth login` in the terminal",
-        name: "Login with LarpCode",
+        description: "Run `liquidcode auth login` in the terminal",
+        name: "Login with LiquidCode",
         id: AuthMethodID,
         ...(params.clientCapabilities?.auth?.terminal ? { type: "terminal" as const, args: ["--login"] } : {}),
       }
       if (params.clientCapabilities?._meta?.["terminal-auth"] === true) {
         authMethod._meta = {
-          "terminal-auth": { command: "larpcode", args: ["auth", "login"], label: "LarpCode Login" },
+          "terminal-auth": { command: "liquidcode", args: ["auth", "login"], label: "LiquidCode Login" },
         }
       }
       return {
@@ -141,7 +141,7 @@ export function make(input: {
         },
         authMethods: [authMethod],
         _meta: { steering: { supported: true } },
-        agentInfo: { name: "LarpCode", version: OPENCODE_VERSION },
+        agentInfo: { name: "LiquidCode", version: OPENCODE_VERSION },
       }
     }),
     authenticate: Effect.fnUntraced(function* (params) {

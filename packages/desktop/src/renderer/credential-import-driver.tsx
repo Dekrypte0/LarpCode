@@ -130,7 +130,7 @@ export function DesktopCredentialImport(props: {
 
   const server = () => global.serverCtx(sidecar)
 
-  /** Reads both sides before offering: an existing LarpCode sign-in wins over the prompt. */
+  /** Reads both sides before offering: an existing LiquidCode sign-in wins over the prompt. */
   const check = async () => {
     try {
       const ctx = server()

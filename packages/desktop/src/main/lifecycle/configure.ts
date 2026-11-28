@@ -65,7 +65,7 @@ export function configureApplication() {
     if (testOnboarding) app.setPath("documents", path.join(testRoot, "documents"))
   } else {
     // Keep the CLI sidecar's config, data, cache and service registration under
-    // LarpCode's userData. Without this an installed OpenCode shares
+    // LiquidCode's userData. Without this an installed OpenCode shares
     // ~/.local/share/opencode, ~/.config/opencode and the service registration
     // and one app can replace the other's background service.
     applyXdgRoots(path.join(app.getPath("userData"), "xdg"))

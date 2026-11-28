@@ -16,7 +16,7 @@ export const methods = ["curl", "npm", "pnpm", "bun", "yarn", "vp", "brew", "win
 
 // "standalone" is detected from a release build's compile-time marker instead of
 // a package manager. It is not offered as a --method value: a standalone CLI
-// always updates itself from LarpCode's release feed.
+// always updates itself from LiquidCode's release feed.
 export type Method = (typeof methods)[number] | "standalone"
 export type RunResult = { readonly type: "available" | "installed"; readonly version: string }
 export type CheckResult = RunResult | { readonly type: "unavailable"; readonly message: string }
@@ -47,17 +47,17 @@ export class UpgradeError extends Error {
 
 declare const LARPCODE_DESKTOP_DISTRIBUTION: string | undefined
 declare const LARPCODE_CLI_DISTRIBUTION: string | undefined
-// Release builds ship either inside the LarpCode desktop installer or as a
+// Release builds ship either inside the LiquidCode desktop installer or as a
 // standalone CLI. The desktop manages its own bundled copy, so that updater
 // must never reach OpenCode's npm, Homebrew, WinGet or curl channels. The
-// standalone CLI updates from LarpCode's release feed instead.
+// standalone CLI updates from LiquidCode's release feed instead.
 const desktopDistribution = typeof LARPCODE_DESKTOP_DISTRIBUTION === "string"
 const standaloneDistribution = typeof LARPCODE_CLI_DISTRIBUTION === "string"
 const desktopUpdate = () =>
   new UpgradeError({
-    title: "LarpCode updates through the desktop app",
+    title: "LiquidCode updates through the desktop app",
     detail:
-      "This CLI was installed with the LarpCode desktop app. Use the app's update prompt, or download and run the latest LarpCode installer.",
+      "This CLI was installed with the LiquidCode desktop app. Use the app's update prompt, or download and run the latest LiquidCode installer.",
     command: "https://github.com/Tazmyan/LarpCode/releases/latest",
     retry: "Install the new version, then open a new terminal.",
   })
@@ -91,7 +91,7 @@ const decodeStandaloneManifest = Schema.decodeUnknownOption(
 )
 
 const installNames: Record<Method, string> = {
-  curl: "The LarpCode installer",
+  curl: "The LiquidCode installer",
   npm: "npm",
   pnpm: "pnpm",
   bun: "Bun",
@@ -99,7 +99,7 @@ const installNames: Record<Method, string> = {
   vp: "Vite+",
   brew: "Homebrew",
   winget: "WinGet",
-  standalone: "The LarpCode CLI installer",
+  standalone: "The LiquidCode CLI installer",
 }
 
 const wingetPackage = "Anomaly.OpenCode"
@@ -487,9 +487,9 @@ const make = Effect.gen(function* () {
       catch: (cause) =>
         new UpgradeError(
           {
-            title: "Could not check for LarpCode updates",
+            title: "Could not check for LiquidCode updates",
             detail: errorDetail(cause),
-            retry: "Check your network, then run larpcode upgrade again.",
+            retry: "Check your network, then run liquidcode upgrade again.",
           },
           { cause },
         ),
@@ -497,8 +497,8 @@ const make = Effect.gen(function* () {
     if (!response.ok)
       return yield* Effect.fail(
         new UpgradeError({
-          title: "Could not check for LarpCode updates",
-          detail: `The LarpCode release feed returned HTTP ${response.status}.`,
+          title: "Could not check for LiquidCode updates",
+          detail: `The LiquidCode release feed returned HTTP ${response.status}.`,
           retry: "Try again in a few minutes.",
         }),
       )
@@ -507,7 +507,7 @@ const make = Effect.gen(function* () {
       catch: (cause) =>
         new UpgradeError(
           {
-            title: "Could not read the LarpCode update information",
+            title: "Could not read the LiquidCode update information",
             detail: errorDetail(cause),
             retry: "Try again in a few minutes.",
           },
@@ -518,18 +518,18 @@ const make = Effect.gen(function* () {
     if (!manifest || !parseReleaseVersion(manifest.version))
       return yield* Effect.fail(
         new UpgradeError({
-          title: "Could not read the LarpCode update information",
-          detail: "The LarpCode release feed returned incomplete release information.",
+          title: "Could not read the LiquidCode update information",
+          detail: "The LiquidCode release feed returned incomplete release information.",
           retry: "Try again in a few minutes.",
         }),
       )
     if (version && manifest.version !== version)
       return yield* Effect.fail(
         new UpgradeError({
-          title: `LarpCode ${version} is not available`,
+          title: `LiquidCode ${version} is not available`,
           detail: `The release tagged v${version} published CLI version ${manifest.version}.`,
           command: "https://github.com/Tazmyan/LarpCode/releases",
-          retry: "Choose a version from the releases page, then run larpcode upgrade again.",
+          retry: "Choose a version from the releases page, then run liquidcode upgrade again.",
         }),
       )
     return manifest
@@ -544,7 +544,7 @@ const make = Effect.gen(function* () {
     if (!asset)
       return yield* Effect.fail(
         new UpgradeError({
-          title: `LarpCode ${version} does not support this platform`,
+          title: `LiquidCode ${version} does not support this platform`,
           detail: `No CLI download is published for ${standaloneAssetKey}.`,
           command: "https://github.com/Tazmyan/LarpCode/releases",
           retry: "Download a release that matches your operating system and architecture.",
@@ -558,10 +558,10 @@ const make = Effect.gen(function* () {
       catch: (cause) =>
         new UpgradeError(
           {
-            title: "Could not download the LarpCode CLI",
+            title: "Could not download the LiquidCode CLI",
             detail: errorDetail(cause),
             command: "https://github.com/Tazmyan/LarpCode/releases",
-            retry: "Check your network, then run larpcode upgrade again.",
+            retry: "Check your network, then run liquidcode upgrade again.",
           },
           { cause },
         ),
@@ -569,7 +569,7 @@ const make = Effect.gen(function* () {
     if (!response.ok)
       return yield* Effect.fail(
         new UpgradeError({
-          title: "Could not download the LarpCode CLI",
+          title: "Could not download the LiquidCode CLI",
           detail: `The release download returned HTTP ${response.status}.`,
           command: "https://github.com/Tazmyan/LarpCode/releases",
           retry: "Try again in a few minutes.",
@@ -580,9 +580,9 @@ const make = Effect.gen(function* () {
       catch: (cause) =>
         new UpgradeError(
           {
-            title: "Could not download the LarpCode CLI",
+            title: "Could not download the LiquidCode CLI",
             detail: errorDetail(cause),
-            retry: "Check your network, then run larpcode upgrade again.",
+            retry: "Check your network, then run liquidcode upgrade again.",
           },
           { cause },
         ),
@@ -591,7 +591,7 @@ const make = Effect.gen(function* () {
     if (sha256 !== asset.sha256.toLowerCase())
       return yield* Effect.fail(
         new UpgradeError({
-          title: "The LarpCode CLI download did not match its checksum",
+          title: "The LiquidCode CLI download did not match its checksum",
           detail: "The downloaded file was incomplete or had been modified.",
           command: "https://github.com/Tazmyan/LarpCode/releases",
           retry: "Download the release again from the official releases page.",
@@ -604,9 +604,9 @@ const make = Effect.gen(function* () {
         (cause) =>
           new UpgradeError(
             {
-              title: "Could not prepare the LarpCode CLI update",
+              title: "Could not prepare the LiquidCode CLI update",
               detail: errorDetail(cause),
-              retry: "Check that your cache directory is writable, then run larpcode upgrade again.",
+              retry: "Check that your cache directory is writable, then run liquidcode upgrade again.",
             },
             { cause },
           ),
@@ -619,9 +619,9 @@ const make = Effect.gen(function* () {
           (cause) =>
             new UpgradeError(
               {
-                title: "Could not replace the LarpCode CLI",
+                title: "Could not replace the LiquidCode CLI",
                 detail: errorDetail(cause),
-                retry: "Check the permissions on the LarpCode executable, then run larpcode upgrade again.",
+                retry: "Check the permissions on the LiquidCode executable, then run liquidcode upgrade again.",
               },
               { cause },
             ),
@@ -634,9 +634,9 @@ const make = Effect.gen(function* () {
           (cause) =>
             new UpgradeError(
               {
-                title: "Could not replace the LarpCode CLI",
+                title: "Could not replace the LiquidCode CLI",
                 detail: errorDetail(cause),
-                retry: "Close every LarpCode window and terminal, then run larpcode upgrade again.",
+                retry: "Close every LiquidCode window and terminal, then run liquidcode upgrade again.",
               },
               { cause },
             ),
@@ -650,9 +650,9 @@ const make = Effect.gen(function* () {
               Effect.fail(
                 new UpgradeError(
                   {
-                    title: "Could not replace the LarpCode CLI",
+                    title: "Could not replace the LiquidCode CLI",
                     detail: errorDetail(cause),
-                    retry: "Close every LarpCode window and terminal, then run larpcode upgrade again.",
+                    retry: "Close every LiquidCode window and terminal, then run liquidcode upgrade again.",
                   },
                   { cause },
                 ),
@@ -880,7 +880,7 @@ const make = Effect.gen(function* () {
       yield* Effect.logInfo("update check done", { action: "up-to-date" })
       return undefined
     }
-    yield* Effect.logInfo("LarpCode update available", { current, latest: version, action: next })
+    yield* Effect.logInfo("LiquidCode update available", { current, latest: version, action: next })
     return { policy, version }
   })
 
@@ -893,7 +893,7 @@ const make = Effect.gen(function* () {
     const current = yield* Ref.get(installedVersion)
     yield* upgrade(detected, version)
     yield* Ref.set(installedVersion, version)
-    yield* Effect.logInfo("updated LarpCode", { from: current, to: version, method: detected })
+    yield* Effect.logInfo("updated LiquidCode", { from: current, to: version, method: detected })
     return true
   })
 
@@ -915,7 +915,7 @@ const make = Effect.gen(function* () {
       return {
         type: "unavailable" as const,
         message:
-          "LarpCode updates through the desktop app. Use the app's update prompt, or download the latest installer from the LarpCode releases page.",
+          "LiquidCode updates through the desktop app. Use the app's update prompt, or download the latest installer from the LiquidCode releases page.",
       }
     if (standaloneDistribution) {
       const version = yield* latest()
@@ -932,7 +932,7 @@ const make = Effect.gen(function* () {
     if (OPENCODE_LOCAL)
       return {
         type: "unavailable" as const,
-        message: "This build runs from a source checkout. Use an installed LarpCode release to check for updates.",
+        message: "This build runs from a source checkout. Use an installed LiquidCode release to check for updates.",
       }
     const detected = yield* method()
     if (!detected && installedOwner) {

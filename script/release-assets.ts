@@ -8,7 +8,7 @@
 //
 // Output: dist/release/
 //   LarpCode-Setup.exe
-//   larpcode.exe
+//   liquidcode.exe
 //   install-cli.ps1
 //   LarpCode-<version>-source.zip
 //   update.json
@@ -42,7 +42,7 @@ const cli = "packages/cli/dist-cli/cli-windows-x64-baseline/bin/opencode.exe"
 const installScript = "script/install-cli.ps1"
 const release = path.join(root, "dist", "release")
 const installerName = "LarpCode-Setup.exe"
-const cliName = "larpcode.exe"
+const cliName = "liquidcode.exe"
 const sourceName = `LarpCode-${version}-source.zip`
 
 async function exists(target: string) {
@@ -77,11 +77,11 @@ await require(installScript, "CLI install script", 1024)
 if (process.platform !== "win32") throw new Error("release-assets.ts runs on Windows")
 const probe = Bun.spawnSync([path.resolve(cli), "--version"])
 if (probe.exitCode !== 0) {
-  throw new Error(`larpcode.exe --version failed: ${probe.stderr.toString().trim() || `exit ${probe.exitCode}`}`)
+  throw new Error(`liquidcode.exe --version failed: ${probe.stderr.toString().trim() || `exit ${probe.exitCode}`}`)
 }
 const reported = probe.stdout.toString().trim()
-if (reported !== `larpcode v${version}`) {
-  throw new Error(`larpcode.exe --version reported ${JSON.stringify(reported)}, expected "larpcode v${version}"`)
+if (reported !== `liquidcode v${version}`) {
+  throw new Error(`liquidcode.exe --version reported ${JSON.stringify(reported)}, expected "liquidcode v${version}"`)
 }
 
 await rm(release, { recursive: true, force: true })

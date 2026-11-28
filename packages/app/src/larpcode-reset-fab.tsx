@@ -116,9 +116,9 @@ export function LarpcodeResetFab() {
         throw new Error(lastError || "reset failed")
       }
       set({ running: false, done: true, failed: false, count: hit, errorMsg: lastError, phase: "" })
-      // Refresh usage totals after the local counters are cleared.
+      // Keep the renderer and open sessions alive; only local usage totals changed.
       setTimeout(() => {
-        if (typeof window !== "undefined") window.location.reload()
+        set({ running: false, done: false, failed: false, count: 0, errorMsg: "", phase: "" })
       }, 3000)
     } catch (err) {
       const msg = err instanceof Error ? err.message : lastError || "reset failed"

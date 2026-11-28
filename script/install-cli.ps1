@@ -1,4 +1,4 @@
-# LarpCode CLI installer for Windows.
+# LiquidCode CLI installer for Windows.
 #
 # Install or update only the command-line interface (no desktop app):
 #   irm https://github.com/Tazmyan/LarpCode/releases/latest/download/install-cli.ps1 | iex
@@ -26,6 +26,7 @@ $localAppData = [Environment]::GetFolderPath("LocalApplicationData")
 $installRoot = Join-Path $localAppData "Programs\LarpCode CLI"
 $binDir = Join-Path $installRoot "bin"
 $executable = Join-Path $binDir "larpcode.exe"
+$liquidCodeCommand = Join-Path $binDir "liquidcode.cmd"
 $shim = Join-Path ([Environment]::GetFolderPath("UserProfile")) ".local\bin\larpcode.cmd"
 
 function Get-UserPath {
@@ -54,14 +55,17 @@ if ($Uninstall) {
   $remaining = @()
   try { $remaining = @(Get-CimInstance Win32_Process -Filter "Name = 'larpcode.exe'" -ErrorAction Stop) } catch {}
   if ($remaining.Count) {
-    throw "Close every LarpCode window and terminal, then run the uninstall again."
+    throw "Close every LiquidCode window and terminal, then run the uninstall again."
   }
   if (Test-Path -LiteralPath $executable) {
     try {
       Remove-Item -LiteralPath $executable -Force -ErrorAction Stop
     } catch {
-      throw "Close every LarpCode window and terminal, then run the uninstall again."
+      throw "Close every LiquidCode window and terminal, then run the uninstall again."
     }
+  }
+  if (Test-Path -LiteralPath $liquidCodeCommand) {
+    Remove-Item -LiteralPath $liquidCodeCommand -Force
   }
   Remove-FromUserPath
   if (Test-Path -LiteralPath $shim) {
@@ -72,7 +76,7 @@ if ($Uninstall) {
     Remove-Item -LiteralPath $installRoot -Recurse -Force -ErrorAction SilentlyContinue
   }
   Write-Host ""
-  Write-Host "LarpCode CLI removed from this account." -ForegroundColor Green
+  Write-Host "LiquidCode CLI removed from this account." -ForegroundColor Green
   Write-Host "Open a new terminal for the PATH change to take effect."
   return
 }
@@ -92,19 +96,19 @@ if ($Binary) {
     "https://github.com/$repository/releases/latest/download/cli.json"
   }
 
-  Write-Host "Fetching LarpCode CLI release information..." -ForegroundColor Cyan
-  $manifest = Invoke-RestMethod -Uri $manifestUrl -UseBasicParsing -Headers @{ "User-Agent" = "LarpCode-CLI-Installer" }
+  Write-Host "Fetching LiquidCode CLI release information..." -ForegroundColor Cyan
+  $manifest = Invoke-RestMethod -Uri $manifestUrl -UseBasicParsing -Headers @{ "User-Agent" = "LiquidCode-CLI-Installer" }
 
   $architecture = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
   $platform = switch ($architecture.ToLowerInvariant()) {
     "amd64" { "win32-x64" }
     "arm64" { "win32-arm64" }
-    default { throw "Unsupported Windows architecture: $architecture. LarpCode CLI currently supports 64-bit Windows." }
+    default { throw "Unsupported Windows architecture: $architecture. LiquidCode CLI currently supports 64-bit Windows." }
   }
 
   $property = $manifest.assets.PSObject.Properties[$platform]
   if (-not $property) {
-    throw "LarpCode $($manifest.version) has no CLI download for $platform."
+    throw "LiquidCode $($manifest.version) has no CLI download for $platform."
   }
   $asset = $property.Value
 }
@@ -112,7 +116,7 @@ if ($Binary) {
 $temporary = Join-Path ([IO.Path]::GetTempPath()) ("larpcode-cli-" + [Guid]::NewGuid().ToString("N") + ".exe")
 try {
   if ($Binary) {
-    Write-Host "Installing LarpCode CLI from a local build..." -ForegroundColor Cyan
+    Write-Host "Installing LiquidCode CLI from a local build..." -ForegroundColor Cyan
     Copy-Item -LiteralPath $source -Destination $temporary -Force
     $probe = @(& $temporary --version 2>&1)
     $probeExit = $LASTEXITCODE
@@ -121,7 +125,7 @@ try {
       throw "The local build did not run. Rebuild it with 'bun run build' and try again."
     }
   } else {
-    Write-Host "Downloading LarpCode $($manifest.version) CLI..." -ForegroundColor Cyan
+    Write-Host "Downloading LiquidCode $($manifest.version) CLI..." -ForegroundColor Cyan
     Invoke-WebRequest -Uri $asset.url -OutFile $temporary -UseBasicParsing
     $actual = (Get-FileHash -LiteralPath $temporary -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($actual -ne $asset.sha256.ToLowerInvariant()) {
@@ -135,7 +139,7 @@ try {
     try {
       Move-Item -LiteralPath $executable -Destination $backup -Force
     } catch {
-      throw "Close every LarpCode window and terminal, then run this installer again."
+      throw "Close every LiquidCode window and terminal, then run this installer again."
     }
     try {
       Move-Item -LiteralPath $temporary -Destination $executable -Force
@@ -155,16 +159,22 @@ try {
 
 Add-ToUserPath
 $env:Path = "$binDir;$env:Path"
+@"
+@echo off
+"%~dp0larpcode.exe" %*
+exit /b %ERRORLEVEL%
+"@ | Set-Content -LiteralPath $liquidCodeCommand -Encoding Ascii
 
 Write-Host ""
 if ($Binary) {
   Write-Host "$localVersion (local build) installed." -ForegroundColor Green
 } else {
-  Write-Host "LarpCode $($manifest.version) CLI installed." -ForegroundColor Green
+  Write-Host "LiquidCode $($manifest.version) CLI installed." -ForegroundColor Green
 }
 Write-Host "  $executable"
 Write-Host ""
 Write-Host "Open a new terminal, then run:"
-Write-Host "  larpcode --help"
+Write-Host "  liquidcode --help"
+Write-Host "  (The legacy 'larpcode' command still works.)"
 Write-Host ""
-Write-Host "The CLI checks this release feed for updates. Run 'larpcode upgrade' to install them."
+Write-Host "The CLI checks this release feed for updates. Run 'liquidcode upgrade' to install them."

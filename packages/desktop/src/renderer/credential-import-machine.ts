@@ -1,7 +1,7 @@
 import type { OpenCodeCredentialList } from "../shared/ipc-rpc/credentials"
 
 /**
- * First-run offer to copy OpenCode sign-ins into LarpCode. The source databases
+ * First-run offer to copy OpenCode sign-ins into LiquidCode. The source databases
  * are owned by OpenCode, so the reader never writes them; this flow only records
  * the user's decision and, when accepted, copies credentials through the server.
  */

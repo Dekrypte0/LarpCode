@@ -124,7 +124,7 @@ export function createEarlyWindow() {
     height: state.height,
     show: !deferReveal,
     autoHideMenuBar: true,
-    title: "LarpCode",
+    title: "LiquidCode",
     icon: path.join(icons, `icon.${process.platform === "win32" ? "ico" : "png"}`),
     // The first window is adopted by the full window manager. Transparency
     // must be enabled here at construction; it cannot be added on adoption.

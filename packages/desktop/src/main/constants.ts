@@ -15,12 +15,13 @@ export const VERSION = app.isPackaged ? app.getVersion() : (process.env.OPENCODE
 
 // Drives app.setName(), which feeds the Windows taskbar/Alt-Tab tooltip,
 // the macOS Dock/menu bar label, and the userData folder name. Must match
-// electron-builder productName so an upgraded install finds its own state.
+// electron-builder productName. APP_ID remains stable so the LiquidCode
+// rebrand continues using existing user data and sessions.
 const appNames: Record<string, string> = {
-  local: "LarpCode",
-  dev: "LarpCode Dev",
-  beta: "LarpCode Beta",
-  prod: "LarpCode",
+  local: "LiquidCode",
+  dev: "LiquidCode Dev",
+  beta: "LiquidCode Beta",
+  prod: "LiquidCode",
 }
 
 const appIDs: Record<string, string> = {
@@ -37,6 +38,6 @@ const isProduction =
   CHANNEL === "prod" ||
   (!process.env.OPENCODE_DESKTOP_CLI_DEV && !process.env.ELECTRON_RENDERER_URL && CHANNEL !== "local" && CHANNEL !== "dev")
 
-export const APP_NAME = isProduction ? (appNames[CHANNEL] ?? "LarpCode") : "LarpCode"
+export const APP_NAME = isProduction ? (appNames[CHANNEL] ?? "LiquidCode") : "LiquidCode"
 
 export const APP_ID = isProduction ? (appIDs[CHANNEL] ?? "ai.larpcode.desktop") : (appIDs[CHANNEL] ?? "ai.larpcode.desktop.dev")

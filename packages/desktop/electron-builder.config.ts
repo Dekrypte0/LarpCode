@@ -65,7 +65,7 @@ const getBase = (appId: string): Configuration => {
   const desktopName = `${appId}.desktop`
 
   return {
-    artifactName: "larpcode-desktop-${os}-${arch}.${ext}",
+    artifactName: "liquidcode-desktop-${os}-${arch}.${ext}",
     directories: {
       output: "dist",
       buildResources: "resources",
@@ -219,7 +219,7 @@ export function getConfig() {
       return {
         ...base,
         appId,
-        productName: "LarpCode Dev",
+        productName: "LiquidCode Dev",
         publish: {
           provider: "generic",
           url: "https://github.com/Tazmyan/LarpCode/releases/latest/download/",
@@ -237,8 +237,8 @@ export function getConfig() {
       return {
         ...base,
         appId,
-        productName: "LarpCode Beta",
-        protocols: { name: "LarpCode Beta", schemes: ["opencode"] },
+        productName: "LiquidCode Beta",
+        protocols: { name: "LiquidCode Beta", schemes: ["opencode"] },
         publish: {
           provider: "generic",
           url: "https://github.com/Tazmyan/LarpCode/releases/latest/download/",
@@ -256,8 +256,8 @@ export function getConfig() {
       return {
         ...base,
         appId,
-        productName: "LarpCode",
-        protocols: { name: "LarpCode", schemes: ["opencode"] },
+        productName: "LiquidCode",
+        protocols: { name: "LiquidCode", schemes: ["opencode"] },
         // An Icon Composer package compiles to Assets.car, which macOS 26 and later draw the app icon from
         // (Dock, Finder, system dialogs and the system icon styles). Older macOS keeps using the ICNS.
         mac: { ...base.mac, icon: "resources/icons/icon.icon" },

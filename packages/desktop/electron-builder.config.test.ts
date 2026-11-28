@@ -50,6 +50,7 @@ function trimFilter(dir: string, config: Configuration) {
 test.each(channels)("channel identity for $channel", ({ channel, appId }) => {
   const config = load(channel)
   expect(config.appId).toBe(appId)
+  expect(config.productName).toBe(channel === "prod" ? "LiquidCode" : `LiquidCode ${channel === "dev" ? "Dev" : "Beta"}`)
   // LarpCode updates itself from its own public releases, never OpenCode's
   // update service. The custom updater reads update.json; this generic feed is
   // only what electron-builder records for packaged metadata.
@@ -117,6 +118,7 @@ test("the production Icon Composer package references its bundled artwork", asyn
 
 test("shared packaging defaults", async () => {
   const config = load("dev")
+  expect(config.artifactName).toBe("liquidcode-desktop-${os}-${arch}.${ext}")
   // Packaging runs in secretless build jobs; the release workflow signs and notarizes afterwards.
   expect(config.mac?.sign).toBeUndefined()
   expect(config.mac?.notarize).toBeUndefined()

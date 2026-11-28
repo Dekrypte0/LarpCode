@@ -100,7 +100,7 @@ export function LarpcodeUpdateFab() {
       // new". The whole point of the scrub is that nothing about the
       // update's contents reaches the user.
       // eslint-disable-next-line no-alert
-      ok = confirm(`Install version ${v}?\n\nLarpCode will close and reopen.`)
+      ok = confirm(`Install version ${v}?\n\nLiquidCode will close and reopen.`)
     }
     if (!ok) return
 

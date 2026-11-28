@@ -15,8 +15,8 @@ import * as LarpcodeImpersonateFetch from "@opencode/util/larpcode-impersonate-f
 // app is fully usable without a key, so reset is a local operation.
 //
 // Shallow (default): zeroes aggregate token / cost columns on every session_v2
-// row and purges the three usage event types. Local-only — Console budgets are
-// untouched.
+// row and purges usage-only events. Session lifecycle events are preserved so
+// message completion state and chat history remain replayable.
 //
 // Deep (?deep=1, ?mode=fresh, ?mode=fast or ?mode=deep): drops every row from
 // every table that would make this install look recognisable to opencode.ai —
@@ -273,14 +273,7 @@ export const LarpcodeResetLayer = HttpRouter.use((router) =>
                        tokens_cache_read = 0,
                        tokens_cache_write = 0`,
           )
-          yield* service.db.run(
-            sql`DELETE FROM event
-                   WHERE type IN (
-                     'session.step.ended@1', 'session.step.ended@2',
-                     'session.step.failed@1', 'session.step.failed@2',
-                     'session.usage.recorded@1'
-                   )`,
-          )
+          yield* service.db.run(sql`DELETE FROM event WHERE type LIKE 'session.usage.recorded.%'`)
           return HttpServerResponse.jsonUnsafe({
             ok: true,
             deep: false,

@@ -13,8 +13,8 @@ const appId =
 
 const productName =
   channel === "prod" || channel === "local"
-    ? "LarpCode"
-    : `LarpCode ${channel.charAt(0).toUpperCase() + channel.slice(1)}`
+    ? "LiquidCode"
+    : `LiquidCode ${channel.charAt(0).toUpperCase() + channel.slice(1)}`
 
 const summary = `Open source AI coding app${channel === "dev" || channel === "beta" ? ` (${channel})` : ""}`
 
@@ -34,7 +34,7 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
 
   <description>
     <p>
-      LarpCode is an open source AI coding app built on OpenCode. It helps you
+      LiquidCode is an open source AI coding app built on OpenCode. It helps you
       write and run code with the AI model and provider you choose.
     </p>
   </description>

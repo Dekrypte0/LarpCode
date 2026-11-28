@@ -48,7 +48,7 @@ const handler = Effect.fn("cli.doctor")(function* (input: Runtime.Input<typeof C
       name: "Server",
       status: "fail",
       detail: errorMessage(server.failure),
-      hint: "Start LarpCode, or run `larpcode serve` and retry.",
+      hint: "Start LiquidCode, or run `liquidcode serve` and retry.",
       critical: true,
     })
   } else {
@@ -122,7 +122,7 @@ const handler = Effect.fn("cli.doctor")(function* (input: Runtime.Input<typeof C
   })
 
   checks.push({
-    name: "LarpCode CLI",
+    name: "LiquidCode CLI",
     status: "ok",
     detail: `${process.execPath} · v${OPENCODE_VERSION}`,
   })
@@ -207,7 +207,7 @@ function findOpenCodeDatabases(exclude: string) {
     try {
       for (const name of readdirSync(directory)) if (databaseName.test(name)) addFile(path.join(directory, name))
     } catch {
-      // An unreadable OpenCode profile is not a LarpCode failure.
+      // An unreadable OpenCode profile is not a LiquidCode failure.
     }
   }
 

@@ -8,7 +8,7 @@ import type { OpenCodeCredentialList } from "../shared/ipc-rpc/credentials"
 /**
  * First-run offer to copy the sign-ins an installed OpenCode already saved.
  * The source databases stay read-only; importing copies credentials into
- * LarpCode and leaves any account LarpCode already selected in place.
+ * LiquidCode and leaves any account LiquidCode already selected in place.
  */
 export function CredentialImportDialog(props: {
   readonly list: OpenCodeCredentialList

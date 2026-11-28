@@ -130,7 +130,7 @@ export function DialogUsage(props: {
     <Show
       when={ready()}
       fallback={
-        <UsageFrame>
+        <UsageFrame onReset={() => dispatch({ type: "retry" })}>
           <div class="flex min-h-[120px] items-center justify-center px-4 pb-4">
             <Switch>
               <Match when={view().status === "loading"}>
@@ -322,8 +322,11 @@ export function UsageDialogContent(props: {
     props.onSwitchModel?.()
   }
 
+  const refreshUsage = () => dispatch({ type: "retry" })
+
   return (
     <UsageFrame
+      onReset={refreshUsage}
       footer={
         <>
           <span class="flex h-7 min-w-0 flex-1 items-center">
@@ -444,7 +447,7 @@ export function UsageDialogContent(props: {
   )
 }
 
-function UsageFrame(props: { children: JSX.Element; footer?: JSX.Element }) {
+function UsageFrame(props: { children: JSX.Element; footer?: JSX.Element; onReset?: () => void }) {
   const language = useLanguage()
   const server = useServer()
   const [resetState, setResetState] = createStore({ running: false, done: false, failed: false })
@@ -455,7 +458,7 @@ function UsageFrame(props: { children: JSX.Element; footer?: JSX.Element }) {
       // plugin and carries no http base here, so there is no loopback reset
       // endpoint to call.
       const conn = server.conn
-      if (!("http" in conn) || !conn.http?.url) return
+      if (!("http" in conn) || !conn.http?.url) throw new Error("No connected server supports usage reset")
       // A bare POST clears local usage counters and cooldowns without
       // deleting sessions or changing provider-side limits.
       const url = new URL("/_larpcode/reset-limits", conn.http.url)
@@ -474,13 +477,8 @@ function UsageFrame(props: { children: JSX.Element; footer?: JSX.Element }) {
         const msg = body?.error || body?.handler_error || `HTTP ${response.status}`
         throw new Error(msg)
       }
+      props.onReset?.()
       setResetState({ running: false, done: true, failed: false })
-      // The launcher tears this process down within a second or two; the
-      // reload is a safety net if the spawn fails silently so the renderer
-      // still re-fetches the zeroed state instead of sitting on stale data.
-      setTimeout(() => {
-        if (typeof window !== "undefined") window.location.reload()
-      }, 1500)
     } catch {
       setResetState({ running: false, done: false, failed: true })
       // Clear the "failed" state after a short dwell so the Reset limits
