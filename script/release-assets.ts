@@ -2,12 +2,13 @@
 // Assembles and verifies the files attached to a GitHub release.
 //
 // Inputs (produced earlier in the release job):
-//   installer/dist/LarpCode-Setup.exe
+//   installer/dist/LiquidCode-Setup.exe
 //   packages/cli/dist-cli/cli-windows-x64-baseline/bin/opencode.exe
 //   script/install-cli.ps1
 //
 // Output: dist/release/
-//   LarpCode-Setup.exe
+//   LiquidCode-Setup.exe
+//   LarpCode-Setup.exe (legacy update URL)
 //   liquidcode.exe
 //   install-cli.ps1
 //   LarpCode-<version>-source.zip
@@ -37,11 +38,12 @@ const updateUrl =
   process.env.LARPCODE_UPDATE_URL || `https://github.com/${repository}/releases/latest/download/LarpCode-Setup.exe`
 if (!updateUrl.startsWith("https://")) throw new Error(`LARPCODE_UPDATE_URL must be https, got ${updateUrl}`)
 
-const installer = "installer/dist/LarpCode-Setup.exe"
+const installer = "installer/dist/LiquidCode-Setup.exe"
 const cli = "packages/cli/dist-cli/cli-windows-x64-baseline/bin/opencode.exe"
 const installScript = "script/install-cli.ps1"
 const release = path.join(root, "dist", "release")
-const installerName = "LarpCode-Setup.exe"
+const installerName = "LiquidCode-Setup.exe"
+const legacyInstallerName = "LarpCode-Setup.exe"
 const cliName = "liquidcode.exe"
 const sourceName = `LarpCode-${version}-source.zip`
 
@@ -88,6 +90,7 @@ await rm(release, { recursive: true, force: true })
 await mkdir(release, { recursive: true })
 
 await copyFile(installer, path.join(release, installerName))
+await copyFile(installer, path.join(release, legacyInstallerName))
 await copyFile(cli, path.join(release, cliName))
 await copyFile(installScript, path.join(release, "install-cli.ps1"))
 await $`git archive --format=zip --prefix=LarpCode-${version}/ -o ${path.join(release, sourceName)} HEAD`

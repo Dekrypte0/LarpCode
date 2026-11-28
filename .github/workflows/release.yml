@@ -129,13 +129,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: LarpCode ${{ needs.build.outputs.version }}
+          name: LiquidCode ${{ needs.build.outputs.version }}
           draft: true
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
+            dist/release/LiquidCode-Setup.exe
             dist/release/LarpCode-Setup.exe
-            dist/release/larpcode.exe
+            dist/release/liquidcode.exe
             dist/release/install-cli.ps1
             dist/release/cli.json
             dist/release/LarpCode-${{ needs.build.outputs.version }}-source.zip

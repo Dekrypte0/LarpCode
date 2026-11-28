@@ -15,7 +15,7 @@
 // committed. The release workflow downloads them into installer/deps before
 // this runs (script/fetch-installer-deps.ts and script/fetch-electron.ts).
 import { $ } from "bun"
-import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises"
+import { copyFile, cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 
 const root = path.resolve(import.meta.dir, "..")
@@ -155,4 +155,6 @@ const iscc = (await Promise.all(isccCandidates.map(async (file) => ((await exist
 if (!iscc) throw new Error("ISCC.exe not found; install Inno Setup 6 or set ISCC")
 
 await $`${iscc} /DAppVersion=${version} ${path.join("installer", "LarpCode-Setup.iss")}`
-console.log(`installer written to installer/dist/LarpCode-Setup.exe`)
+const installer = path.join("installer", "dist", "LiquidCode-Setup.exe")
+await copyFile(installer, path.join("installer", "dist", "LarpCode-Setup.exe"))
+console.log(`installer written to ${installer} (legacy update alias also created)`)

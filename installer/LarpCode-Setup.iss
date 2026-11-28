@@ -13,7 +13,7 @@
 ; bundled portable Tor + SIGNAL NEWNYM for deterministic exit rotation.
 ;
 ; Build with:  "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" LarpCode-Setup.iss
-; Output:      dist\LarpCode-Setup.exe
+; Output:      dist\LiquidCode-Setup.exe
 
 #define AppName       "LiquidCode"
 ; AppVersion: injected by the release workflow via ISCC `/DAppVersion=1.0.2`
@@ -40,7 +40,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 ; VersionInfo* drive the file's Properties->Details fields and the string
 ; antivirus / EDR consoles surface. Mirroring AppVersion means an operator can
-; right-click an on-disk LarpCode-Setup.exe and see the exact release tag
+; right-click an on-disk LiquidCode-Setup.exe and see the exact release tag
 ; without opening the repository. VersionInfoVersion must be <= 4 dot-separated
 ; integers; a "YYYY.MM.DD" or "YYYY.MM.DD.N" bump both qualify.
 VersionInfoVersion={#AppVersion}
@@ -61,7 +61,7 @@ DisableReadyPage=no
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=dist
-OutputBaseFilename=LarpCode-Setup
+OutputBaseFilename=LiquidCode-Setup
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern

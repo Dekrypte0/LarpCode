@@ -20,7 +20,7 @@ Both use the same LiquidCode sessions, settings, and providers.
 ### Desktop app
 
 1. Open the [Releases page](https://github.com/Tazmyan/LarpCode/releases).
-2. Download the latest `LarpCode-Setup.exe`.
+2. Download the latest `LiquidCode-Setup.exe`.
 3. Run the installer and launch **LiquidCode** from the Start Menu or desktop.
 
 The installer also adds the bundled `liquidcode` command to your user `PATH`, so
@@ -172,8 +172,9 @@ bun run script/stage-installer.ts
 ```
 
 The desktop build bundles the CLI. `script/stage-installer.ts` stages the app
-and builds `installer/dist/LarpCode-Setup.exe` (the stable filename keeps
-in-app updates compatible). The fetch steps download the
+and builds `installer/dist/LiquidCode-Setup.exe`. It also creates the legacy
+`LarpCode-Setup.exe` filename so existing in-app update links remain compatible.
+The fetch steps download the
 third-party Tor, curl-impersonate, and Electron binaries used by the installer;
 Electron is pinned to `packages/desktop/package.json` and verified against the
 official `SHASUMS256.txt`.
