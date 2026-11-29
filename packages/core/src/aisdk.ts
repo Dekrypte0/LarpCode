@@ -44,6 +44,7 @@ import { Provider } from "./provider.js"
 import { State } from "./state.js"
 import { stringify } from "./tool/runtime.js"
 import { torFetch } from "./larpcode-socks-dispatcher.js"
+import * as LarpcodeSettings from "@opencode/util/larpcode-settings"
 
 type SDK = any
 type UserContent = Extract<LanguageModelV3Message, { role: "user" }>["content"]
@@ -190,14 +191,13 @@ type Fetch = (input: Parameters<typeof fetch>[0], init?: BunFetchRequestInit) =>
 
 const isFetch = (value: unknown): value is Fetch => typeof value === "function"
 
-// LarpCode sends opencode.ai traffic through the bundled Tor dispatcher, so a rotated exit applies
-// to the Console calls the provider makes on the user's behalf. Everything else keeps the provider's
-// own fetch or the runtime's outbound client. Set LARPCODE_DIAG=1 to log the routing decision.
+// Only send opencode.ai traffic through Tor when Tor is the selected egress. The default route is
+// WARP/direct, where the runtime's outbound fetch handles proxy configuration and TLS impersonation.
 function torOutbound(input: Parameters<typeof fetch>[0], init: BunFetchRequestInit | undefined, outbound: Fetch) {
   try {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url
     const host = new URL(url).hostname.toLowerCase()
-    if (host === "opencode.ai" || host.endsWith(".opencode.ai")) {
+    if (shouldRouteThroughTor(host, LarpcodeSettings.resolved().egress)) {
       diag(`[aisdk-send] tor ${url.slice(0, 120)}`)
       return torFetch(input, init as RequestInit)
     }
@@ -205,6 +205,11 @@ function torOutbound(input: Parameters<typeof fetch>[0], init: BunFetchRequestIn
     diag(`[aisdk-send] ${(error as Error).message}`)
   }
   return outbound(input, init)
+}
+
+export function shouldRouteThroughTor(hostname: string, egress: LarpcodeSettings.Egress) {
+  const host = hostname.toLowerCase()
+  return egress === "tor" && (host === "opencode.ai" || host.endsWith(".opencode.ai"))
 }
 
 function diag(line: string) {

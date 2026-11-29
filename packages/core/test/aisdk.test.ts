@@ -24,7 +24,7 @@ import {
 } from "@opencode/ai/effect"
 import { LLMClient, RequestExecutor } from "@opencode/ai/route"
 import { compileRequest } from "@opencode/ai/testing"
-import { expect } from "bun:test"
+import { expect, test } from "bun:test"
 import { Effect, Layer } from "effect"
 import { HttpClientRequest, HttpClientResponse } from "effect/http"
 import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
@@ -32,6 +32,12 @@ import { LayerNodePlatform } from "@opencode/util/effect/app-node-platform"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(AISDK.locationLayer)
+
+test("routes Console requests through Tor only when Tor is selected", () => {
+  expect(AISDK.shouldRouteThroughTor("opencode.ai", "warp")).toBeFalse()
+  expect(AISDK.shouldRouteThroughTor("api.opencode.ai", "tor")).toBeTrue()
+  expect(AISDK.shouldRouteThroughTor("api.example.com", "tor")).toBeFalse()
+})
 
 const model = (packageName: string, settings: Provider.Settings = {}): Model.RuntimeInfo => ({
   ...Model.Info.make({
